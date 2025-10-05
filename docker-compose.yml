@@ -1,0 +1,48 @@
+version: "3.8"
+
+services:
+  mediawiki:
+    image: mediawiki:latest
+    container_name: mediawiki
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      - MEDIAWIKI_DB_TYPE=sqlite
+      - MEDIAWIKI_DB_NAME=/var/www/html/data/wiki.sqlite
+    volumes:
+      - ./mediawiki_data/images:/var/www/html/images
+      - ./mediawiki_data/config:/var/www/html/config
+      - ./mediawiki_data/data:/var/www/html/data
+      - ./mediawiki_data/LocalSettings.php:/var/www/html/LocalSettings.php
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:10.11
+    container_name: mediawiki-db
+    restart: unless-stopped
+    environment:
+      - MYSQL_DATABASE=wikidb
+      - MYSQL_USER=wikiuser
+      - MYSQL_PASSWORD=wikipass
+      - MYSQL_ROOT_PASSWORD=rootpass
+    volumes:
+      - ./db_data:/var/lib/mysql
+
+  # Optional: phpMyAdmin for easy DB access
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      - PMA_HOST=db
+      - PMA_USER=wikiuser
+      - PMA_PASSWORD=wikipass
+    depends_on:
+      - db
+
+volumes:
+  db_data:
+  mediawiki_data:
